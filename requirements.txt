@@ -1,0 +1,17 @@
+torch>=2.0.0
+transformers>=4.30.0
+datasets
+accelerate
+scikit-learn
+pandas
+numpy
+tqdm
+sentencepiece
+tokenizers
+matplotlib
+seaborn
+accelerate
+"""
+Note: Install with:
+pip install -r requirements.txt
+"""
