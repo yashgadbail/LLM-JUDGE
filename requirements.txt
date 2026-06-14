@@ -1,4 +1,3 @@
-torch>=2.0.0
 transformers>=4.30.0
 datasets
 accelerate
@@ -8,8 +7,10 @@ numpy
 tqdm
 sentencepiece
 tokenizers
+tiktoken
+protobuf
 matplotlib
 seaborn
 
-# Install with:
-# pip install -r requirements.txt
+# For CUDA support, install torch with the official PyTorch index:
+# pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu126
