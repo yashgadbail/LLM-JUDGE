@@ -1,4 +1,5 @@
 import argparse
+import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -35,29 +36,32 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--input', required=True)
     parser.add_argument('--out', default='reports/')
+    parser.add_argument('--chunksize', type=int, default=10000)
     args = parser.parse_args()
 
-    p_l, a_l, b_l, counts = analyze_lengths(args.input)
+    os.makedirs(args.out, exist_ok=True)
 
-    pd.DataFrame({'prompt_len': p_l}).describe().to_csv(args.out + '/prompt_stats.csv')
-    pd.DataFrame({'response_a_len': a_l}).describe().to_csv(args.out + '/a_stats.csv')
-    pd.DataFrame({'response_b_len': b_l}).describe().to_csv(args.out + '/b_stats.csv')
+    p_l, a_l, b_l, counts = analyze_lengths(args.input, chunksize=args.chunksize)
+
+    pd.DataFrame({'prompt_len': p_l}).describe().to_csv(os.path.join(args.out, 'prompt_stats.csv'))
+    pd.DataFrame({'response_a_len': a_l}).describe().to_csv(os.path.join(args.out, 'a_stats.csv'))
+    pd.DataFrame({'response_b_len': b_l}).describe().to_csv(os.path.join(args.out, 'b_stats.csv'))
 
     # plots
     plt.figure(figsize=(6,4))
     sns.histplot(p_l, bins=50)
     plt.title('Prompt length distribution (words)')
-    plt.savefig(args.out + '/prompt_length.png', bbox_inches='tight')
+    plt.savefig(os.path.join(args.out, 'prompt_length.png'), bbox_inches='tight')
 
     plt.figure(figsize=(6,4))
     sns.histplot(a_l, bins=50, color='C1', label='A')
     sns.histplot(b_l, bins=50, color='C2', label='B', alpha=0.6)
     plt.legend()
     plt.title('Response length distribution (words)')
-    plt.savefig(args.out + '/response_length.png', bbox_inches='tight')
+    plt.savefig(os.path.join(args.out, 'response_length.png'), bbox_inches='tight')
 
     # class distribution
-    pd.DataFrame.from_dict(counts, orient='index', columns=['count']).to_csv(args.out + '/class_distribution.csv')
+    pd.DataFrame.from_dict(counts, orient='index', columns=['count']).to_csv(os.path.join(args.out, 'class_distribution.csv'))
 
 
 if __name__ == '__main__':
