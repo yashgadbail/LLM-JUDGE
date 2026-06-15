@@ -23,7 +23,7 @@ def predict(model_dir, test_csv, out_csv, batch_size=8, max_length=1024):
         test_df['text'] = test_df.apply(make_text, axis=1)
 
     ds = LLMJudgeDataset(test_df, tokenizer, max_length=max_length)
-    loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=2)
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=0)
 
     ids = []
     preds = []

@@ -15,7 +15,6 @@ class LLMJudgeDataset(Dataset):
     def __getitem__(self, idx):
         row = self.df.loc[idx]
         text = row[self.text_col]
-        label = int(row[self.label_col])
         enc = self.tokenizer(
             text,
             truncation=True,
@@ -24,5 +23,7 @@ class LLMJudgeDataset(Dataset):
             return_tensors='pt'
         )
         item = {k: v.squeeze(0) for k, v in enc.items()}
-        item['labels'] = torch.tensor(label, dtype=torch.long)
+        if self.label_col in self.df.columns:
+            label = int(row[self.label_col])
+            item['labels'] = torch.tensor(label, dtype=torch.long)
         return item
