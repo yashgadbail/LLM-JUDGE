@@ -285,3 +285,31 @@ $env:HF_TOKEN = "your_token_here"
 - Default configuration fits RTX 4060 (8GB VRAM).
 - For CPU-only training, use `--batch_size 2` and `--epochs 1` for smoke tests.
 - Ensemble typically improves validation accuracy by 1–2% over single models.
+
+
+You're right to question it. **46.94% is modest**, but let me give you context:
+
+**Why it might be okay:**
+- **Random baseline: 33.33%** (1 out of 3 classes)
+- **Your model: 46.94%** = **+13.6 percentage points above random** (~41% improvement)
+- Consistent across all 5 folds (low variance = good generalization)
+- This is a **challenging task** - judging which LLM response is "better" is subjective
+
+**Why it might not be okay:**
+- Top competitors likely have 60%+ accuracy on this task
+- With only RTX 4060 (8GB VRAM), you're limited to:
+  - Smaller models (DeBERTa-base vs larger variants)
+  - Smaller batch sizes (4-8 vs 32-64)
+  - Fewer epochs (2 vs 5-10)
+  - Shorter sequences (512 vs 1024)
+
+**Ways to improve (if you had more compute):**
+
+1. **Larger model**: DeBERTa-v3-large (+300M params vs base) = ~3-5% boost
+2. **More epochs**: Train 5+ epochs instead of 2 = ~3-5% boost
+3. **Longer sequences**: 1024 tokens instead of 512 = ~2-3% boost
+4. **Better preprocessing**: Better prompt/response formatting
+5. **Hyperparameter tuning**: Different LR, batch size, warmup
+
+**For now:**
+Your **ensemble predictions** (averaging 5 folds) will likely perform **better than individual fold accuracy**. The leaderboard score is what matters - you won't know if 46.94% is competitive until you submit.
