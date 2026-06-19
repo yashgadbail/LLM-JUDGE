@@ -1,0 +1,74 @@
+% =============================================================================
+% LLM-JUDGE: AI Presentation for Department Information
+% SCMS — Savitribai Phule Pune University
+% LaTeX Beamer Presentation — 12 Slides
+% =============================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------- Theme & Colors ----------
+\usetheme{default}
+\useinnertheme{rectangles}
+
+% Custom Color Palette matching the image
+\definecolor{PrimaryBlue}{RGB}{26, 54, 93} % Dark blue for headers
+\definecolor{LightGray}{RGB}{241, 245, 249} % Light gray for block body
+\definecolor{SCMSGray}{RGB}{120, 120, 120}
+\definecolor{AccentOrange}{RGB}{230, 126, 34}
+
+\setbeamercolor{frametitle}{bg=PrimaryBlue, fg=white}
+\setbeamercolor{block title}{bg=PrimaryBlue, fg=white}
+\setbeamercolor{block body}{bg=LightGray, fg=black}
+\setbeamercolor{item}{fg=AccentOrange}
+
+% ---------- Fonts ----------
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{multicol}
+
+% ---------- Navigation & Footer ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+
+% Solid full-width frametitle
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.5ex,dp=1.2ex]{frametitle}
+    \hspace{1em}\insertframetitle
+  \end{beamercolorbox}
+}
+
+% Minimalist footer (matching the image)
+\setbeamertemplate{footline}{
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.5ex]{footline}
+    \color{SCMSGray}\scriptsize
+    \makebox[0.33\paperwidth][l]{\hspace{1em}SCMS - SPPU}%
+    \makebox[0.33\paperwidth][c]{LLM CLASSIFICATION FINETUNING}%
+    \makebox[0.33\paperwidth][r]{2024--2026 \hspace{1em} \insertframenumber/\inserttotalframenumber\hspace{1em}}
+  \end{beamercolorbox}}
+  \vskip0pt
+}
+
+% =============================================================================
+\begin{document}
+
+
+\input{slides/01_intro.tex}
+\input{slides/02_dataset_pipeline.tex}
+\input{slides/03_models_training.tex}
+\input{slides/04_results_evaluation.tex}
+\input{slides/05_conclusion.tex}
+
+\end{document}

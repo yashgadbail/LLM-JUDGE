@@ -1,0 +1,133 @@
+% ===================== SLIDE 6: MODEL ARCHITECTURES =====================
+\begin{frame}{DeBERTa vs. Gemma-2 - Architecture Differences}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize DeBERTa-v3-base \hfill \textcolor{AccentOrange}{Encoder-only}}
+        {\scriptsize
+        \begin{itemize}
+          \item Reads \textbf{the entire input at once} (bidirectional) - every word attends to all other words
+          \item A \textbf{linear head on the \texttt{[CLS]} token} gives 3 class probabilities
+          \item Max context: \textbf{1024 tokens} - longer inputs truncated with head+tail
+          \item \textbf{184M params} - runs on RTX 4060 (8 GB VRAM)
+          \item Disentangled attention + RTD pre-training outperforms BERT/RoBERTa
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Gemma-2 2B-it \hfill \textcolor{AccentOrange}{Decoder-only + QLoRA}}
+        {\scriptsize
+        \begin{itemize}
+          \item Designed to \textbf{generate text left-to-right} (autoregressive)
+          \item Converted to a classifier: \textbf{linear layer on the last token's hidden state} outputs 3 probabilities
+          \item Handles longer inputs than DeBERTa in principle - fewer examples hit the truncation limit
+          \item \textbf{2.62B params}, 4-bit quantised - fits on Colab T4 (16 GB VRAM)
+          \item Only \textbf{6.4M params trained} (LoRA adapters + classifier head)
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0pt}
+  \begin{center}
+    {\footnotesize Both models receive \texttt{[PROMPT]} + \texttt{[RESPONSE\_A]} + \texttt{[RESPONSE\_B]} and output $P(\text{A wins})$, $P(\text{B wins})$, $P(\text{Tie})$.}
+  \end{center}
+\end{frame}
+
+% ===================== SLIDE 7: WHY THESE TWO MODELS =====================
+\begin{frame}{Why These Two Models?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Why Not Other Models?}
+        {\scriptsize
+        \begin{itemize}
+          \item \textbf{BERT / RoBERTa} - DeBERTa-v3 outperforms both on NLU benchmarks; no reason to use an older model
+          \item \textbf{LLaMA / Mistral 7B+} - need $>24$ GB VRAM for 4-bit training; completely out of reach on our hardware
+          \item \textbf{Gemma-2 2B} - smallest decoder model with strong language understanding that fits on a free Colab T4
+        \end{itemize}
+        }
+      \end{block}
+      \vspace{0pt}
+      \begin{block}{\footnotesize Gemma as a Classifier}
+        {\scriptsize
+        Decoders predict the \emph{next token}. We repurpose this: read the \textbf{last token's hidden state} (encodes full context) and pass it through a \textbf{linear layer with 3 outputs}. Cross-entropy loss then trains it to classify, not generate.
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Model Selection Summary}
+        {\scriptsize
+        \begin{tabular}{p{2.5cm} p{3.5cm}}
+          \toprule
+          \textbf{Criterion} & \textbf{Choice}\\
+          \midrule
+          Fits 8 GB VRAM & DeBERTa-v3-base\\
+          Best encoder NLU & DeBERTa $>$ BERT / RoBERTa\\
+          Decoder on free T4 & Gemma-2 2B + QLoRA\\
+          Faster full training & DeBERTa (115K examples)\\
+          Longer context range & Gemma (in principle)\\
+          \bottomrule
+        \end{tabular}
+        }
+      \end{block}
+      \vspace{0pt}
+      \begin{block}{\footnotesize Why LLMs Over Classical ML?}
+        {\scriptsize
+        Classical models (TF-IDF, SVM) can't understand meaning, tone, or nuance. Preference prediction is a language understanding task - only LLMs can do it well.
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SLIDE 8: TRAINING SETUP & TIME =====================
+\begin{frame}{Training Setup \& Time}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize DeBERTa - Local Machine (RTX 4060)}
+        {\scriptsize
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Setting} & \textbf{Value}\\
+          \midrule
+          Hardware & RTX 4060, 8 GB VRAM\\
+          Dataset  & 115K samples (5-fold CV)\\
+          Epochs   & 2 per fold\\
+          Batch size& 8 + gradient checkpointing\\
+          Precision& FP32 (FP16 caused NaN)\\
+          Max tokens& 1024\\
+          Optimizer& AdamW, lr = $5\times10^{-6}$\\
+          \textbf{Total time} & \textbf{$\sim$2 days 5 hours}\\
+          \bottomrule
+        \end{tabular}
+        }
+        
+        \vspace{4pt}
+        {\scriptsize \emph{Why long?} FP32 doubles memory vs FP16 $\Rightarrow$ batch size forced to 8. Gradient checkpointing adds recomputation overhead. 5 folds $\times$ 2 epochs $\times$ 115K samples on a consumer GPU.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Gemma-2 2B - Colab Free-tier T4}
+        {\scriptsize
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Setting} & \textbf{Value}\\
+          \midrule
+          Hardware & T4, 16 GB VRAM\\
+          Quantisation & 4-bit QLoRA\\
+          Dataset  & 13,500 train / 1,500 val\\
+          Epochs   & 1 (session limit hit)\\
+          Batch size& 1 $\times$ 16 grad accum\\
+          Trainable params& 6.4M / 2.62B (0.24\%)\\
+          Max tokens& 1024\\
+          \textbf{Total time} & \textbf{$\sim$4.65 hours}\\
+          \bottomrule
+        \end{tabular}
+        }
+        
+        \vspace{4pt}
+        {\scriptsize \emph{Why constrained?} Colab free tier has a \textbf{session timeout} (disconnects on inactivity) and a \textbf{daily runtime quota} ($\sim$12 hrs). These hard limits blocked multi-epoch training and hyperparameter search.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}

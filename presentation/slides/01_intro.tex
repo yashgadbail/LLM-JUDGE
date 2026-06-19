@@ -1,0 +1,105 @@
+% ===================== SLIDE 1: TITLE =====================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    % University and College Logos
+    \begin{tabular}{ccc}
+      \includegraphics[height=1.0cm]{logo_scms.jpeg}
+      &\hspace{1.5cm}&
+      \includegraphics[height=1.0cm]{logo_sppu.png}
+    \end{tabular}\\[8pt]
+    {\LARGE\bfseries\color{PrimaryBlue} LLM CLASSIFICATION FINETUNING}\\[6pt]
+    {\large\color{AccentOrange} Finetune LLMs to Predict Human Preference using Chatbot Arena conversations}\\[4pt]
+    {\small\color{SCMSGray} Kaggle Competition}\\[10pt]
+    \rule{0.6\textwidth}{0.5pt}\\[10pt]
+    
+    {\scriptsize
+    \begin{tabular}{ll@{\hspace{0.8cm}}ll}
+      MS2401 & Aditi Bhosure     & MS2412 & Satyam Nalkar\\
+      MS2402 & Amruta Dahatonde  & MS2418 & Sakshi Supekar\\
+      MS2403 & Yash Gadbail      & MS2419 & Shreshta Sutar\\
+      MS2405 & Sanjana Joshi     &        & \\
+    \end{tabular}
+    }\\[12pt]
+    
+    {\footnotesize\color{SCMSGray}\textsf{Dept. of Scientific Computing, Modeling \& Simulation, SPPU}}\\[2pt]
+    {\footnotesize\color{SCMSGray}\textsf{M.Sc. Scientific Computing $\mid$ Batch 2024--2026 $\mid$ AY 2025--2026}}
+  \end{center}
+  \vfill
+\end{frame}
+}
+
+% ===================== SLIDE 2: CONTENTS =====================
+\begin{frame}{Contents}
+  \vspace{10pt}
+  \begin{columns}[T]
+    \begin{column}{0.1\textwidth}\end{column}
+    \begin{column}{0.4\textwidth}
+      {\Large
+      \begin{itemize}
+        \setlength\itemsep{15pt}
+        \item Problem Statement
+        \item Exploratory Data Analysis
+        \item Fine-Tuning \& Input
+        \item Model Architectures
+        \item Model Selection
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      {\Large
+      \begin{itemize}
+        \setlength\itemsep{15pt}
+        \item Training Details
+        \item Results \& Analysis
+        \item Limitations
+        \item Future Directions
+        \item Conclusion
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.1\textwidth}\end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SLIDE 3: PROBLEM STATEMENT =====================
+\begin{frame}{What Are We Trying to Solve?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize The Problem}
+        {\scriptsize
+        Two AI chatbots answer the same question. A real user picks the one they prefer, or calls it a tie.\\[4pt]
+        \textbf{Goal:} Train a model to make that same judgement automatically.
+        }
+      \end{block}
+      \vspace{4pt}
+      {\scriptsize
+      \begin{itemize}
+        \item Data from \textbf{Chatbot Arena} (LMSYS) - users chat with two anonymous LLMs
+        \item Three labels: \textcolor{AccentOrange}{A wins}, \textcolor{AccentOrange}{B wins}, \textcolor{AccentOrange}{Tie}
+        \item A \textbf{3-class classification} problem
+        \item Connected to \textbf{RLHF} (Reinforcement Learning from Human Feedback) - how AI assistants are made helpful and safe
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Why Log Loss?}
+        {\scriptsize
+        Accuracy only rewards correct predictions. Log loss also rewards \textbf{how confident} the model was.
+        \[
+          \mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{c=1}^{3} y_{ic}\,\log(\hat{p}_{ic})
+        \]
+        A model that says ``99\% sure it is A'' but is wrong is penalised far more than one that says ``40\% sure''. This forces the model to give \textbf{honest, calibrated probabilities} rather than overconfident guesses.
+        }
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{\footnotesize Why Not Classical ML?}
+        {\scriptsize
+        Preference prediction needs deep language and contextual understanding, which only transformer LLMs provide.
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}

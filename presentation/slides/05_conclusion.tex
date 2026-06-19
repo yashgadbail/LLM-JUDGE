@@ -1,0 +1,90 @@
+% ===================== SLIDE 11: FUTURE DIRECTIONS =====================
+\begin{frame}{Future Directions \& Open Research}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Practical Next Steps}
+        {\scriptsize
+        \begin{tabular}{lc}
+          \toprule
+          \textbf{Improvement} & \textbf{Gain}\\
+          \midrule
+          Gemma: 2-3 epochs & +3-5\%\\
+          Expand to 30K examples & +3-5\%\\
+          DeBERTa-v3-large & +3-5\%\\
+          Label smoothing & +1-2\%\\
+          \bottomrule
+        \end{tabular}
+        
+        \vspace{4pt}
+        Top solutions on this task exceed \textbf{60\% accuracy} using A100 GPUs (80 GB) and 7B+ models.
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Open Research: Encoder vs. Decoder Failure Modes}
+        {\scriptsize
+        Which example types does each architecture get wrong? Mapping this would give practical guidance on when to use which model.
+        \begin{itemize}
+          \item \textbf{Ambiguous / negation-heavy sentences:}\\
+          e.g. \emph{``The answer was not bad, but I did not find it helpful at all.''} Decoder-only models trained on vast conversational data may handle double negatives and implicit sentiment better - they have seen how people \emph{actually} express nuanced opinions.
+          \item \textbf{Factual / structured questions:}\\
+          Encoder-only models (bidirectional) may be more reliable when preference depends on verifiable correctness rather than tone.
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SLIDE 12: CONCLUSION =====================
+\begin{frame}{Conclusion}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize What We Built}
+        {\scriptsize
+        \begin{itemize}
+          \item End-to-end pipeline for predicting human preference in LLM chatbot battles
+          \item \textbf{DeBERTa-v3-base} - 5-fold CV, 115K augmented examples, local GPU
+          \item \textbf{Gemma-2 2B QLoRA} - 13,500 examples, 1 epoch, Colab T4
+        \end{itemize}
+        }
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{\footnotesize Key Results}
+        {\scriptsize
+        \begin{itemize}
+          \item DeBERTa: \textbf{46.94\%} accuracy
+          \item Gemma: log loss \textbf{1.027} vs. random \textbf{1.099}; accuracy 47.7\%
+          \item Under tight compute, the smaller encoder outperformed the larger decoder
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Key Lessons}
+        {\scriptsize
+        \begin{itemize}
+          \item \textbf{Context window} is the single biggest bottleneck on this task
+          \item \textbf{Training epochs and data volume} matter more than model size when compute is limited
+          \item \textbf{LoRA / QLoRA} make large-model fine-tuning feasible on free-tier GPUs
+          \item \textbf{Log loss} is the right metric - rewards calibrated confidence, not just correct predictions
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SLIDE 13: THANK YOU =====================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\Huge\bfseries\color{PrimaryBlue} Thank You}\\[24pt]
+    {\large\textsf{Department of Scientific Computing, Modeling \& Simulation}}\\[4pt]
+    {\large\textsf{Savitribai Phule Pune University}}
+  \end{center}
+  \vfill
+\end{frame}
+}

@@ -1,0 +1,100 @@
+% ===================== SLIDE 4: WHAT THE DATA TELLS US =====================
+\begin{frame}{What the Data Tells Us}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Dataset Structure}
+        {\scriptsize
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l p{3.6cm} }
+          \toprule
+          \textbf{Field} & \textbf{Meaning}\\
+          \midrule
+          \texttt{prompt}      & User's question\\
+          \texttt{response\_a} & Answer from LLM 1\\
+          \texttt{response\_b} & Answer from LLM 2\\
+          \texttt{winner\_*}   & One-hot preference\\
+          \bottomrule
+        \end{tabular*}
+        
+        \vspace{6pt}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} lrr }
+          \toprule
+          \textbf{Class} & \textbf{Count} & \textbf{\%}\\
+          \midrule
+          Model A wins & 20,064 & 34.9\\
+          Model B wins & 19,652 & 34.2\\
+          Tie          & 17,761 & 30.9\\
+          \midrule
+          \textbf{Total} & \textbf{57,477} & \textbf{100}\\
+          \bottomrule
+        \end{tabular*}
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Key EDA Findings}
+        {\scriptsize
+        \begin{itemize}
+          \item \textbf{Balanced classes} - A and B each win $\sim$34\%; no skew to correct for
+          \item \textbf{Prompts are short} (mostly $<$200 words); \textbf{responses are long} (often $>$1000 words) - strains context windows
+          \item Response lengths for A and B are similar, so \textbf{length alone is a weak predictor}
+          \item \textbf{Human agreement $<$70\%} - preference is subjective and noisy; sets a natural accuracy ceiling
+          \item \textbf{Known biases in labels}:
+          \begin{itemize}
+            \scriptsize
+            \item \textit{Position bias} - users may prefer whichever answer appears first
+            \item \textit{Verbosity bias} - longer answers may get rated higher and preferred over shorter ones
+          \end{itemize}
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SLIDE 5: FINE-TUNING =====================
+\begin{frame}{Fine-Tuning \& How We Feed Data to the Model}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize What is Fine-Tuning?}
+        {\scriptsize
+        LLMs are pre-trained on billions of internet words - they already know language. Fine-tuning gives the model a \textbf{smaller, task-specific dataset} so it learns our exact job: predicting chatbot preference.
+        }
+      \end{block}
+      \vspace{0pt}
+      \begin{block}{\footnotesize Why LoRA / QLoRA?}
+        {\scriptsize
+        \begin{itemize}
+          \item Updating all weights in a billion-parameter model needs enormous memory
+          \item \textbf{LoRA} adds tiny trainable \emph{adapter} layers; original weights stay frozen
+          \item \textbf{QLoRA} also compresses frozen weights to 4-bit, cutting GPU memory further
+          \item For Gemma-2 2B: only \textbf{6.4M of 2.62B} parameters trained (0.24\%)
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\footnotesize Input Format}
+        {\scriptsize Every example is one concatenated text string:\\
+        \texttt{[PROMPT]}\\
+        \texttt{<user question>}\\
+        \texttt{[RESPONSE\_A]}\\
+        \texttt{<model A answer>}\\
+        \texttt{[RESPONSE\_B]}\\
+        \texttt{<model B answer>}\\[4pt]
+        The model reads all three parts and outputs:\\
+        $P(\text{A wins}),\ P(\text{B wins}),\ P(\text{Tie})$.
+        }
+      \end{block}
+      \vspace{0pt}
+      \begin{block}{\footnotesize Handling Long Inputs (DeBERTa)}
+        {\scriptsize
+        \begin{itemize}
+          \item Prompt: keep first \textbf{128 words}
+          \item Each response: first \textbf{256} + last \textbf{256 words} (head+tail)
+          \item Swapping A$\leftrightarrow$B + flipping labels \textbf{doubled} training data to $\sim$115K; also reduces position bias
+        \end{itemize}
+        }
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
